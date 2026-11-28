@@ -78,3 +78,7 @@ authenticated endpoint or private object storage. Gunicorn entrypoint:
 Protected characteristics are excluded from ranking and never inferred.
 Fairness analysis requires lawfully collected, sufficiently sized group data;
 the absence of such data must be reported as unavailable rather than fabricated.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
