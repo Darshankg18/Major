@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ job.title }} · SmartHire{% endblock %}
+{% block content %}
+<div class="form-shell">
+  <a href="{% url 'job_detail' job.pk %}">← Back to job</a>
+  <div class="card p-4 mt-3">
+    <h1 class="h3">Delete this job?</h1>
+    <p class="text-muted">This will permanently delete <strong>{{ job.title }}</strong>, its uploaded resume records, match results, and associated review data. Candidate profiles remain available if they are associated with another job.</p>
+    <div class="alert alert-warning">This action cannot be undone.</div>
+    <form method="post" class="d-flex gap-2">{% csrf_token %}<button class="btn btn-danger">Delete permanently</button><a class="btn btn-outline-secondary" href="{% url 'job_detail' job.pk %}">Cancel</a></form>
+  </div>
+</div>
+{% endblock %}

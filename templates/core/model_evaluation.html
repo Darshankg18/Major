@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Model evaluation · SmartHire{% endblock %}
+{% block content %}
+<div class="mb-4"><p class="eyebrow">MODEL EVALUATION</p><h1>Ranking model performance</h1><p class="text-muted">Only measured holdout results are shown here. A model score is not a hiring decision.</p></div>
+{% if metrics %}
+<div class="alert alert-warning"><strong>{% if metrics.dataset_type == "synthetic" %}Development dataset{% else %}Attached dataset{% endif %}.</strong> {{ metrics.warning }}</div>
+<div class="row g-3 mb-4"><div class="col-md-3"><div class="metric"><small>Accuracy</small><strong>{{ metrics.accuracy|floatformat:2 }}</strong></div></div><div class="col-md-3"><div class="metric"><small>Precision</small><strong>{{ metrics.precision|floatformat:2 }}</strong></div></div><div class="col-md-3"><div class="metric"><small>Recall</small><strong>{{ metrics.recall|floatformat:2 }}</strong></div></div><div class="col-md-3"><div class="metric"><small>F1 score</small><strong>{{ metrics.f1|floatformat:2 }}</strong></div></div></div>
+<div class="card p-4"><h2 class="h5">Evaluation details</h2><dl class="row mb-0"><dt class="col-sm-4">Model</dt><dd class="col-sm-8">{{ metrics.model }}</dd><dt class="col-sm-4">Rows</dt><dd class="col-sm-8">{{ metrics.rows }} total · {{ metrics.train_rows }} train · {{ metrics.test_rows }} test</dd><dt class="col-sm-4">ROC-AUC</dt><dd class="col-sm-8">{{ metrics.roc_auc|floatformat:2 }}</dd><dt class="col-sm-4">Random state</dt><dd class="col-sm-8">{{ metrics.random_state }}</dd></dl></div>
+{% else %}<div class="empty"><h2 class="h5">No valid evaluation available</h2><p class="mb-0">Train a model with <code>py manage.py train_model</code>. Metrics will appear only after a successful evaluation.</p></div>{% endif %}
+{% endblock %}

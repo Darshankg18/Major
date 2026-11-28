@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Audit log · SmartHire{% endblock %}
+{% block content %}
+<div class="mb-4"><p class="eyebrow">ACCOUNTABILITY</p><h1>Audit log</h1><p class="text-muted">A record of review decisions and candidate-data changes in your workspace.</p></div>
+<div class="card"><div class="card-body">
+{% if logs %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Time</th><th>Action</th><th>Object</th><th>Details</th></tr></thead><tbody>{% for log in logs %}<tr><td class="text-muted">{{ log.created_at|date:"M d, Y H:i" }}</td><td class="text-capitalize">{{ log.action|cut:"_" }}</td><td>{{ log.object_type|title }} #{{ log.object_id }}</td><td>{% for key,value in log.metadata.items %}<span class="badge text-bg-light me-1">{{ key }}: {{ value }}</span>{% empty %}<span class="text-muted">No additional details</span>{% endfor %}</td></tr>{% endfor %}</tbody></table></div><nav aria-label="Audit log pages"><ul class="pagination pagination-sm mb-0">{% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}<li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>{% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}</ul></nav>{% else %}<div class="empty">No audit events recorded yet.</div>{% endif %}
+</div></div>
+{% endblock %}

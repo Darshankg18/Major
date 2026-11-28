@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.name|default:"Candidate" }} · SmartHire{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div><a href="{% url 'job_detail' match.job.pk %}">← Back to {{ match.job.title }}</a>
+    <p class="eyebrow mt-3 mb-1">CANDIDATE REVIEW</p><h1>{{ candidate.name|default:"Unnamed candidate" }}</h1>
+    <p class="text-muted">{{ candidate.email|default:"No email extracted" }} · {{ candidate.experience_years }} years experience</p>
+  </div>
+  <div class="text-end"><div class="score display-6">{{ match.total_score }}%</div>{% if match.total_score >= profile.strong_match_threshold %}<span class="badge bg-success-subtle text-success">Strong match</span>{% elif match.total_score >= profile.potential_match_threshold %}<span class="badge bg-warning-subtle text-warning-emphasis">Potential match</span>{% else %}<span class="badge bg-secondary-subtle text-secondary">Needs review</span>{% endif %}<small class="text-muted d-block">job match score</small></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4 mb-4"><div class="d-flex justify-content-between"><h2 class="h5">Extracted information</h2><span class="badge text-bg-light">Editable</span></div>
+      <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Save and recalculate</button></form>
+    </div>
+    <div class="card p-4"><h2 class="h5">Resume evidence</h2><p class="small text-muted">This is the text extracted from the uploaded document. Verify it before relying on the score.</p>
+      <div class="resume-text">{{ candidate.extracted_text|default:"No text was extracted." }}</div>
+      {% if resume %}<a class="btn btn-sm btn-outline-primary mt-3" href="{% url 'resume_file' resume.pk %}">Open original resume</a>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-4 mb-4"><h2 class="h5">Why this score?</h2>
+      <div class="d-flex justify-content-between border-bottom py-2"><span>Transparent match score</span><strong>{{ match.total_score }}%</strong></div>
+      <div class="d-flex justify-content-between border-bottom py-2"><span>Trained model estimate</span>{% if ml_score != None %}<strong>{{ ml_score }}%</strong>{% else %}<span class="text-muted">Unavailable</span>{% endif %}</div>
+      <p class="small text-muted mt-3 mb-0">The transparent score is used for ranking. The trained-model estimate is supplementary and is not a calibrated hiring probability.</p>
+      {% for key,value in match.components.items %}<div class="d-flex justify-content-between border-bottom py-2"><span class="text-capitalize">{{ key }}</span><strong>{{ value }}%</strong></div>{% endfor %}
+      <p class="small text-muted mt-3 mb-0">Scoring version: {{ match.scoring_version }}. This is a screening aid, not an automated hiring decision.</p>
+    </div>
+    <div class="card p-4 mb-4"><h2 class="h5">Skills evidence</h2><p><strong>Matched</strong></p><div class="mb-3">{% for skill in match.matched_skills %}<span class="badge bg-success-subtle text-success me-1 mb-1">{{ skill }}</span>{% empty %}<span class="text-muted">None found</span>{% endfor %}</div><p><strong>Missing required skills</strong></p><div>{% for skill in match.missing_skills %}<span class="badge bg-danger-subtle text-danger me-1 mb-1">{{ skill }}</span>{% empty %}<span class="text-muted">None</span>{% endfor %}</div></div>
+    <div class="card p-4"><h2 class="h5">Review decision</h2><form method="post" action="{% url 'review_match' match.pk %}">{% csrf_token %}{{ review_form.as_p }}<button class="btn btn-outline-primary w-100">Save review decision</button></form>{% if match.review_notes %}<p class="small text-muted mt-3 mb-0"><strong>Current note:</strong> {{ match.review_notes }}</p>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}
