@@ -1,6 +1,5 @@
 from .models import UserProfile
 
-
 def recruiter_profile(request):
     if not request.user.is_authenticated:
         return {"profile": None}
